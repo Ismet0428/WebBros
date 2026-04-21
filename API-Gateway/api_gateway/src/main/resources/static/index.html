@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Management System</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --success: #27ae60;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            color: var(--text);
+        }
+        
+        #login-screen { display: flex; justify-content: center; align-items: center; height: 100%; background: linear-gradient(135deg, var(--primary), #34495e); }
+        .login-box { background: white; padding: 2.5rem; border-radius: 10px; width: 320px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .login-box h2 { color: var(--primary); margin-top: 0; }
+        .login-box input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .login-box button { width: 90%; padding: 12px; margin-top: 15px; background: var(--secondary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; }
+        .login-box button:hover { background: #2980b9; }
+
+        #dashboard { display: none; flex-direction: column; height: 100%; }
+        header { background: var(--primary); color: white; padding: 0 2rem; height: 60px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .header-left { display: flex; align-items: center; gap: 15px; font-size: 1.2rem; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .user-badge { background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; }
+        .logout-btn { background: var(--accent); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        .logout-btn:hover { background: #c0392b; }
+        
+        main { padding: 2rem; overflow-y: auto; flex: 1; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; align-items: start; }
+        .card { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2, h3 { color: var(--primary); margin-top: 0; }
+        .card-header { border-bottom: 2px solid var(--light); padding-bottom: 10px; margin-bottom: 15px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #555; font-weight: 600; position: sticky; top: 0; }
+        tr:hover { background-color: #fcfcfc; }
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; display: inline-block;}
+        .status-validiert { background: #d4edda; color: #155724; }
+        .status-erfasst { background: #fff3cd; color: #856404; }
+
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; color: #555;}
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit;}
+        
+        .btn-action { background: var(--secondary); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s;}
+        .btn-action:hover { opacity: 0.9; }
+        .btn-danger { background: var(--accent); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s;}
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-secondary { background: #95a5a6; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s;}
+        .btn-secondary:hover { opacity: 0.9; }
+
+        .hidden { display: none !important; }
+        .msg-box { padding: 15px; border-radius: 6px; margin-bottom: 20px; display: none; font-weight: bold; text-align: center;}
+        .error-msg { color: #721c24; background: #f8d7da; border: 1px solid #f5c6cb; }
+        .success-msg { color: #155724; background: #d4edda; border: 1px solid #c3e6cb; }
+        .big-grade { font-size: 3.5rem; font-weight: bold; color: var(--primary); text-align: center; display: block; margin: 20px 0;}
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Campus Login</h2>
+            <div id="login-error" class="msg-box error-msg" style="padding: 10px; margin-bottom: 15px; font-size: 0.9rem;"></div>
+            <input type="text" id="username" placeholder="E-Mail oder Benutzername">
+            <input type="password" id="password" placeholder="Passwort">
+            <button onclick="login(event)">Anmelden</button>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <header>
+            <div class="header-left">
+                <span>🎓 Campus Management</span>
+            </div>
+            <div class="header-right">
+                <span id="user-display" class="user-badge"></span>
+                <button onclick="logout()" class="logout-btn">Abmelden</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="global-msg" class="msg-box error-msg"></div>
+            <div id="global-success" class="msg-box success-msg"></div>
+
+            <div id="view-student" class="hidden">
+                <div class="grid">
+                    <div class="card">
+                        <h2 class="card-header">👋 Mein Profil</h2>
+                        <div id="student-info">Lade Daten...</div>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-header">📊 Meine Gesamtnote</h2>
+                        <span id="student-grade" class="big-grade">-</span>
+                        <div id="student-status" style="text-align: center;"></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 20px;">
+                    <h2 class="card-header">🎓 Leistungsübersicht (Bestandene Module)</h2>
+                    <table id="student-modules-table">
+                        <thead><tr><th>Modul</th><th>Note</th><th>ECTS</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="view-lehrer" class="hidden">
+                <div class="grid">
+                    <div class="card">
+                        <h2 class="card-header">👨‍🏫 Studenten Übersicht</h2>
+                        <div class="form-group">
+                            <input type="text" id="prof-search" placeholder="Suche nach Name oder Matrikelnummer..." onkeyup="filterStudents('prof')">
+                        </div>
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <table id="prof-student-list">
+                                <thead><tr><th>Matrikel</th><th>Name</th><th>Aktion</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div id="prof-student-detail" class="card hidden" style="border-left: 5px solid var(--secondary);">
+                        <h2 class="card-header" id="detail-student-name">Student Details</h2>
+                        <div style="margin-bottom: 20px;">
+                            <strong>Aktueller Notenschnitt: </strong> <span id="detail-student-grade" class="status-badge status-validiert" style="font-size: 1rem;">-</span>
+                        </div>
+                        
+                        <h3 style="margin-top: 20px;">📝 Neue Note erfassen</h3>
+                        <div class="form-group">
+                            <label>Modul (aus Studiengang des Studenten):</label>
+                            <select id="new-note-modul">
+                                <option value="">-- Bitte wählen --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Note (1.0 - 5.0):</label>
+                            <input type="number" id="new-note-wert" step="0.1" placeholder="z.B. 1.3">
+                        </div>
+                        <div class="form-group">
+                            <label>Anmerkung (Optional):</label>
+                            <input type="text" id="new-note-text" placeholder="z.B. WiSe25/26">
+                        </div>
+                        <button class="btn-action" style="width: 100%;" onclick="submitNote()">Note eintragen</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-admin" class="hidden">
+                
+                <div class="grid">
+                    <div class="card" style="grid-column: 1 / -1; border-left: 5px solid #f39c12;">
+                        <h2 class="card-header">✅ Ausstehende Validierungen</h2>
+                        <p style="font-size: 0.9rem; color: #666;">Folgende Noten wurden von Dozenten erfasst und müssen bestätigt werden:</p>
+                        <div style="max-height: 250px; overflow-y: auto;">
+                            <table id="admin-validation-list">
+                                <thead><tr><th>MatrikelNr.</th><th>Modul ID</th><th>Note</th><th>Aktion</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-header">🎓 Neuen Studenten anlegen</h2>
+                        <p style="font-size: 0.9rem; color: #666;">E-Mail und Login werden automatisch aus dem Namen generiert.</p>
+                        <div class="form-group">
+                            <label>Vor- und Nachname</label>
+                            <input id="add-name" placeholder="z.B. Max Mustermann">
+                        </div>
+                        <div class="form-group">
+                            <label>Matrikelnummer</label>
+                            <input id="add-matrikel" placeholder="z.B. 123456">
+                        </div>
+                        <div class="form-group">
+                            <label>Studiengang</label>
+                            <select id="add-studiengang">
+                                <option value="">-- Studiengang laden... --</option>
+                            </select>
+                        </div>
+                        <button class="btn-action" style="width: 100%; margin-bottom: 15px;" onclick="createStudent()">Student immatrikulieren</button>
+
+                        <div id="student-result" class="hidden" style="background: #f8f9fa; padding: 10px; border-radius: 6px; border: 1px dashed #ccc; font-size: 0.9rem;">
+                            <strong>Studenten-Account erstellt!</strong><br>
+                            E-Mail (Login): <span id="res-student-email" style="color: var(--secondary);"></span><br>
+                            Passwort: <span id="res-student-pw" style="color: var(--accent);"></span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-header">👨‍🏫 Neuen Lehrer anlegen</h2>
+                        <p style="font-size: 0.9rem; color: #666;">Geben Sie nur den Namen ein. E-Mail und Passwort werden automatisch vom System generiert.</p>
+                        <div class="form-group">
+                            <label>Vor- und Nachname</label>
+                            <input id="add-teacher-name" placeholder="z.B. Severus Snape">
+                        </div>
+                        <button class="btn-action" style="width: 100%; margin-bottom: 15px;" onclick="createTeacher()">Lehrer-Account erstellen</button>
+                        
+                        <div id="teacher-result" class="hidden" style="background: #f8f9fa; padding: 10px; border-radius: 6px; border: 1px dashed #ccc; font-size: 0.9rem;">
+                            <strong>Account erstellt!</strong><br>
+                            E-Mail: <span id="res-teacher-email" style="color: var(--secondary);"></span><br>
+                            Passwort: <span id="res-teacher-pw" style="color: var(--accent);"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h2 class="card-header">👥 Immatrikulierte Studenten verwalten</h2>
+                    <div class="form-group" style="max-width: 300px;">
+                        <input type="text" id="admin-search" placeholder="Suchen..." onkeyup="filterStudents('admin')">
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        <table id="admin-student-list">
+                            <thead><tr><th>Matrikel</th><th>Name</th><th>Studiengang</th><th>Aktionen</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="admin-student-detail" class="card hidden" style="margin-top: 20px; border-left: 5px solid var(--secondary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--light); padding-bottom: 10px; margin-bottom: 15px;">
+                        <h2 style="margin: 0;" id="admin-detail-name">Leistungsübersicht</h2>
+                        <button class="btn-secondary" onclick="document.getElementById('admin-student-detail').classList.add('hidden')">Schließen</button>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <strong>Aktueller Notenschnitt: </strong> <span id="admin-detail-grade" class="status-badge status-validiert" style="font-size: 1rem;">-</span>
+                    </div>
+                    <table id="admin-detail-table">
+                        <thead><tr><th>Modul</th><th>Note</th><th>ECTS</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const GATEWAY_URL = 'http://localhost:8080';
+        let currentUserEmail = null; 
+        let currentRole = null; 
+        let currentLinkedId = null; 
+        
+        let allStudentsCache = [];
+        let allStudiengaengeCache = [];
+        let currentStudentDetailMatrikel = null;
+
+        async function apiCall(endpoint, method = 'GET', bodyData = null) {
+            const token = localStorage.getItem('jwt_token');
+    
+            const headers = {
+             'Content-Type': 'application/json'
+            };
+
+            if (token) {
+                headers['Authorization'] = 'Bearer ' + token;
+            }
+
+            const options = {
+                method: method,
+                headers: headers
+            };
+
+            if (bodyData) {
+                options.body = typeof bodyData === 'string' ? bodyData : JSON.stringify(bodyData);
+            }
+
+            const response = await fetch(endpoint, options);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || `HTTP Fehler: ${response.status}`);
+            }
+
+            const responseText = await response.text();
+            return responseText ? JSON.parse(responseText) : null;
+        }
+
+        function normalizeStudent(s) {
+            return {
+                name: s['Name'] || s.name,
+                matrikelnummer: s['MatrikelNr.'] || s.matrikelnummer,
+                email: s['Email'] || s.email,
+                studiengangId: s['StudiengangID'] || s.studiengangId
+            };
+        }
+
+        function normalizeStudiengang(sg) {
+            return {
+                id: sg['ID'] || sg.id,
+                name: sg['Bezeichnung'] || sg.name,
+                kuerzel: sg['Kuerzel'] || sg.kuerzel,
+                modules: (sg['Module'] || sg.modules || []).map(m => ({
+                    id: m['ModulID'] || m.id,
+                    name: m['Titel'] || m.name
+                }))
+            };
+        }
+
+        function normalizeNote(n) {
+            return {
+                id: n['ID'] || n.id,
+                matrikelnummer: n['MatrikelNr.'] || n.matrikelnummer,
+                modulId: n['ModulID'] || n.modulId,
+                wert: n['Note'] || n.wert,
+                status: n['Status'] || n.status
+            };
+        }
+
+        function showError(msg, elId = 'global-msg') {
+            const el = document.getElementById(elId);
+            el.innerText = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+
+        function showSuccess(msg, elId = 'global-success') {
+            const el = document.getElementById(elId);
+            el.innerText = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4000);
+        }
+
+        function showView(viewId) {
+            ['view-student', 'view-lehrer', 'view-admin'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        async function login(event) {
+            if (event) event.preventDefault();
+    
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+
+            try {
+                const data = await apiCall('/api/auth/login', 'POST', {
+                    username: usernameInput,
+                    password: passwordInput
+                });
+
+                localStorage.setItem('jwt_token', data.token);
+                localStorage.setItem('user_role', data.role);
+                localStorage.setItem('user_id', data.linkedId || '');
+                localStorage.setItem('username', data.username);
+
+                currentRole = data.role;
+                currentLinkedId = data.linkedId;
+                currentUserEmail = data.username;
+
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex'; 
+                document.getElementById('user-display').innerText = `Eingeloggt als: ${data.username} (${data.role})`;
+
+                // Entsprechendes Dashboard laden
+                if (data.role === 'STUDENT') {
+                    loadStudentDashboard();
+                } else {
+                    // SOWOHL für Lehrer ALS AUCH für das Prüfungsamt müssen wir die Studiengänge (für die Module) laden!
+                    await cacheStudiengaenge(); 
+                    
+                    if (data.role === 'LEHRER') {
+                        loadProfDashboard();
+                    } else {
+                        loadAdminDashboard();
+                    }
+                }
+
+            } catch (error) {
+                const errBox = document.getElementById('login-error');
+                errBox.innerText = "Login fehlgeschlagen. Bitte Zugangsdaten prüfen.";
+                errBox.style.display = 'block';
+                setTimeout(() => errBox.style.display = 'none', 5000);
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+        
+            currentUserRole = '';
+            currentLinkedId = '';
+        
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        async function cacheStudiengaenge() {
+            try {
+                const rawData = await apiCall('/api/studiengaenge');
+                allStudiengaengeCache = rawData.map(normalizeStudiengang);
+                
+                const selectAdmin = document.getElementById('add-studiengang');
+                if(selectAdmin) {
+                    selectAdmin.innerHTML = '<option value="">-- Studiengang wählen --</option>';
+                    allStudiengaengeCache.forEach(sg => {
+                        selectAdmin.innerHTML += `<option value="${sg.id}">${sg.name} (${sg.kuerzel})</option>`;
+                    });
+                }
+            } catch (e) { console.error("Konnte Studiengänge nicht laden", e); }
+        }
+
+        async function loadStudentDashboard() {
+            showView('view-student');
+            try {
+                const rawStudent = await apiCall(`/api/students/${currentLinkedId}`);
+                const student = normalizeStudent(rawStudent);
+
+                document.getElementById('student-info').innerHTML = `
+                    <p><b>Name:</b> ${student.name}</p>
+                    <p><b>Matrikelnummer:</b> ${student.matrikelnummer}</p>
+                    <p><b>Email:</b> ${student.email}</p>
+                `;
+
+                const berechnung = await apiCall(`/api/berechnung/${currentLinkedId}`);
+                
+                const schnitt = berechnung['Durchschnitt'];
+                document.getElementById('student-grade').innerText = schnitt > 0 ? schnitt.toFixed(1) : '-';
+                
+                const statusDiv = document.getElementById('student-status');
+                if (berechnung['Abschluss']) {
+                    statusDiv.innerHTML = '<span class="status-badge status-validiert">Studium erfolgreich abgeschlossen!</span>';
+                } else {
+                    statusDiv.innerHTML = '<span class="status-badge status-erfasst">Studium noch nicht abgeschlossen</span>';
+                }
+
+                const tbody = document.querySelector('#student-modules-table tbody');
+                tbody.innerHTML = '';
+                const modules = berechnung['Leistungsuebersicht'] || [];
+                
+                if(modules.length > 0) {
+                    modules.forEach(m => {
+                        tbody.innerHTML += `<tr><td>${m['Modul']}</td><td>${m['Note'].toFixed(1)}</td><td>${m['ECTS']}</td></tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan=\"3\">Noch keine validierten Noten vorhanden.</td></tr>';
+                }
+
+            } catch (e) { showError("Fehler beim Laden der Studentendaten: " + e.message); }
+        }
+
+        async function loadProfDashboard() {
+            showView('view-lehrer');
+            try {
+                const rawStudents = await apiCall('/api/students');
+                allStudentsCache = rawStudents.map(normalizeStudent);
+                renderStudentList('prof-student-list', allStudentsCache, true);
+            } catch (e) { showError(e.message); }
+        }
+
+        function filterStudents(view) {
+            const term = document.getElementById(view === 'prof' ? 'prof-search' : 'admin-search').value.toLowerCase();
+            const filtered = allStudentsCache.filter(s => 
+                s.name.toLowerCase().includes(term) || s.matrikelnummer.includes(term)
+            );
+            renderStudentList(view === 'prof' ? 'prof-student-list' : 'admin-student-list', filtered, view === 'prof');
+        }
+
+        function renderStudentList(tableId, students, isProf) {
+            const tbody = document.querySelector(`#${tableId} tbody`);
+            tbody.innerHTML = '';
+            students.forEach(s => {
+                let actionBtn = '';
+                if (isProf) {
+                    actionBtn = `<button class="btn-action" onclick="showStudentDetail('${s.matrikelnummer}', ${s.studiengangId})">Note erfassen</button>`;
+                } else {
+                    actionBtn = `
+                        <button class="btn-action" style="margin-right: 5px;" onclick="showAdminStudentDetail('${s.matrikelnummer}')">Noten einsehen</button>
+                        <button class="btn-danger" onclick="deleteStudent('${s.matrikelnummer}')">Exmatrikulieren</button>
+                    `;
+                }
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${s.matrikelnummer}</td>
+                        <td>${s.name}</td>
+                        ${!isProf ? `<td>SG-ID: ${s.studiengangId}</td>` : ''}
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function showStudentDetail(matrikel, studiengangId) {
+            currentStudentDetailMatrikel = matrikel;
+            const detailCard = document.getElementById('prof-student-detail');
+            detailCard.classList.remove('hidden');
+            
+            try {
+                const student = allStudentsCache.find(s => s.matrikelnummer === matrikel);
+                document.getElementById('detail-student-name').innerText = `${student.name} (${matrikel})`;
+
+                const sg = allStudiengaengeCache.find(s => s.id == studiengangId);
+                const modulSelect = document.getElementById('new-note-modul');
+                modulSelect.innerHTML = '<option value="">-- Modul wählen --</option>';
+                if(sg && sg.modules) {
+                    sg.modules.forEach(m => {
+                        modulSelect.innerHTML += `<option value="${m.id}">${m.id} - ${m.name}</option>`;
+                    });
+                }
+
+                const berechnung = await apiCall(`/api/berechnung/${matrikel}`);
+                const schnitt = berechnung['Durchschnitt'];
+                document.getElementById('detail-student-grade').innerText = schnitt > 0 ? schnitt.toFixed(1) : 'Noch keine Noten';
+
+            } catch (e) { showError("Fehler beim Laden der Details: " + e.message); }
+        }
+
+        async function submitNote() {
+            if(!currentStudentDetailMatrikel) return;
+            
+            const modulId = document.getElementById('new-note-modul').value;
+            const wert = document.getElementById('new-note-wert').value;
+            const anmerkung = document.getElementById('new-note-text').value;
+
+            if(!modulId || !wert) {
+                showError("Bitte Modul und Note angeben.");
+                return;
+            }
+
+            const body = {
+                "MatrikelNr.": currentStudentDetailMatrikel,
+                "ModulID": parseInt(modulId),
+                "Note": parseFloat(wert),
+                "Anmerkung": anmerkung
+            };
+
+            try {
+                await apiCall('/api/noten', 'POST', body);
+                showSuccess("Note erfolgreich erfasst! Muss noch vom Prüfungsamt validiert werden.");
+                
+                document.getElementById('new-note-modul').value = '';
+                document.getElementById('new-note-wert').value = '';
+                document.getElementById('new-note-text').value = '';
+            } catch (e) {
+                showError("Speichern abgelehnt: " + e.message); 
+            }
+        }
+
+        async function loadAdminDashboard() {
+            showView('view-admin');
+            
+            try {
+                const rawStudents = await apiCall('/api/students');
+                allStudentsCache = rawStudents.map(normalizeStudent);
+                renderStudentList('admin-student-list', allStudentsCache, false);
+
+                const rawNoten = await apiCall('/api/noten'); 
+                const alleNoten = rawNoten.map(normalizeNote);
+                const unvalidated = alleNoten.filter(n => n.status === 'ERFASST');
+                
+                const tbody = document.querySelector('#admin-validation-list tbody');
+                tbody.innerHTML = '';
+                
+                if (unvalidated.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #888;">Keine Noten zur Validierung offen.</td></tr>';
+                } else {
+                    unvalidated.forEach(n => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${n.matrikelnummer}</td>
+                                <td>${n.modulId}</td>
+                                <td><b>${n.wert}</b></td>
+                                <td><button class="btn-action" onclick="validateNote(${n.id})">Validieren</button></td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (e) { showError("Fehler beim Laden des Dashboards: " + e.message); }
+        }
+
+        async function createStudent() {
+            const nameVal = document.getElementById('add-name').value.trim();
+            const matVal = document.getElementById('add-matrikel').value.trim();
+            const sgVal = parseInt(document.getElementById('add-studiengang').value);
+            
+            if(!nameVal || !matVal || isNaN(sgVal)) {
+                showError("Bitte Name, Matrikelnummer und Studiengang ausfüllen!");
+                return;
+            }
+
+            let cleanName = nameVal.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+            cleanName = cleanName.replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.'); 
+            const generatedEmail = cleanName + '@stud.fra-uas.de';
+
+            const body = {
+                "Name": nameVal,
+                "Email": generatedEmail,
+                "MatrikelNr.": matVal,
+                "StudiengangID": sgVal
+            };
+
+            try {
+                await apiCall('/api/students', 'POST', body);
+                
+                const authBody = {
+                    username: generatedEmail,
+                    password: "start123",
+                    role: "STUDENT",
+                    linkedId: matVal
+                };
+                await apiCall('/api/auth/register', 'POST', authBody);
+
+                showSuccess(`Student ${nameVal} erfolgreich immatrikuliert.`);
+                
+                document.getElementById('add-name').value = '';
+                document.getElementById('add-matrikel').value = '';
+                document.getElementById('add-studiengang').value = '';
+                
+                const resBox = document.getElementById('student-result');
+                resBox.classList.remove('hidden');
+                document.getElementById('res-student-email').innerText = generatedEmail;
+                document.getElementById('res-student-pw').innerText = "start123";
+
+                loadAdminDashboard(); 
+            } catch (e) { showError(e.message); }
+        }
+
+        async function showAdminStudentDetail(matrikel) {
+            const detailCard = document.getElementById('admin-student-detail');
+            detailCard.classList.remove('hidden');
+            
+            try {
+                const student = allStudentsCache.find(s => s.matrikelnummer === matrikel);
+                document.getElementById('admin-detail-name').innerText = `Leistungsübersicht: ${student.name} (${matrikel})`;
+
+                const berechnung = await apiCall(`/api/berechnung/${matrikel}`);
+                const schnitt = berechnung['Durchschnitt'];
+                document.getElementById('admin-detail-grade').innerText = schnitt > 0 ? schnitt.toFixed(1) : 'Noch keine validierten Noten';
+
+                const tbody = document.querySelector('#admin-detail-table tbody');
+                tbody.innerHTML = '';
+                const modules = berechnung['Leistungsuebersicht'] || [];
+                
+                if(modules.length > 0) {
+                    modules.forEach(m => {
+                        tbody.innerHTML += `<tr><td>${m['Modul']}</td><td>${m['Note'].toFixed(1)}</td><td>${m['ECTS']}</td></tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan=\"3\">Noch keine validierten Noten vorhanden.</td></tr>';
+                }
+
+            } catch (e) { showError("Fehler beim Laden der Noten: " + e.message); }
+        }
+
+        async function deleteStudent(matrikel) {
+            if(!confirm(`Möchten Sie den Studenten mit der Matrikelnummer ${matrikel} wirklich exmatrikulieren/löschen?`)) return;
+            try {
+                await apiCall(`/api/students/${matrikel}`, 'DELETE');
+                showSuccess("Student erfolgreich gelöscht.");
+                loadAdminDashboard();
+            } catch (e) { showError(e.message); }
+        }
+
+        async function validateNote(noteId) {
+            try {
+                await apiCall(`/api/noten/${noteId}/validate`, 'PATCH');
+                showSuccess("Note wurde erfolgreich validiert und zählt nun in die Gesamtnote.");
+                loadAdminDashboard(); 
+            } catch (e) { showError(e.message); }
+        }
+
+        async function createTeacher() {
+            const fullName = document.getElementById('add-teacher-name').value.trim();
+            if(!fullName) {
+                showError("Bitte einen Namen für den Lehrer eingeben.");
+                return;
+            }
+
+            try {
+                const teacher = await apiCall('/api/auth/create-teacher', 'POST', fullName);
+                
+                document.getElementById('add-teacher-name').value = '';
+                
+                const resBox = document.getElementById('teacher-result');
+                resBox.classList.remove('hidden');
+                document.getElementById('res-teacher-email').innerText = teacher.username;
+                document.getElementById('res-teacher-pw').innerText = "teacher123"; 
+                
+                showSuccess("Lehrer-Account erfolgreich erstellt.");
+            } catch (e) { showError(e.message); }
+        }
+    </script>
+</body>
+</html>

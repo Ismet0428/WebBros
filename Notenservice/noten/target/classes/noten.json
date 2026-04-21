@@ -1,0 +1,71 @@
+[ {
+  "ID" : 1,
+  "MatrikelNr." : "1530580",
+  "ModulID" : 1,
+  "Note" : 1.3,
+  "Anmerkung" : null,
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 2,
+  "MatrikelNr." : "1530580",
+  "ModulID" : 2,
+  "Note" : 2.1,
+  "Anmerkung" : null,
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 3,
+  "MatrikelNr." : "200200",
+  "ModulID" : 15,
+  "Note" : 1.0,
+  "Anmerkung" : null,
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 4,
+  "MatrikelNr." : "1530580",
+  "ModulID" : 4,
+  "Note" : 1.0,
+  "Anmerkung" : "Grundlagen Programmierung bestanden",
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 5,
+  "MatrikelNr." : "200200",
+  "ModulID" : 2,
+  "Note" : 2.0,
+  "Anmerkung" : "",
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 6,
+  "MatrikelNr." : "100001",
+  "ModulID" : 1,
+  "Note" : 1.3,
+  "Anmerkung" : null,
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 7,
+  "MatrikelNr." : "100001",
+  "ModulID" : 4,
+  "Note" : 5.0,
+  "Anmerkung" : null,
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 8,
+  "MatrikelNr." : "999999",
+  "ModulID" : 1,
+  "Note" : 1.7,
+  "Anmerkung" : "Gut gemacht!",
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 9,
+  "MatrikelNr." : "999999",
+  "ModulID" : 2,
+  "Note" : 2.0,
+  "Anmerkung" : "Gut",
+  "Status" : "VALIDIERT"
+}, {
+  "ID" : 10,
+  "MatrikelNr." : "999999",
+  "ModulID" : 4,
+  "Note" : 1.5,
+  "Anmerkung" : "Sehr solide",
+  "Status" : "VALIDIERT"
+} ]
