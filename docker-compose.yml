@@ -1,0 +1,20 @@
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: campus-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: campus_admin
+      POSTGRES_PASSWORD: campus_password
+      # Die Standard-DB, die beim Start angelegt wird
+      POSTGRES_DB: default_db 
+    ports:
+      - "5432:5432"
+    volumes:
+      # Persistente Speicherung der Daten
+      - pgdata:/var/lib/postgresql/data
+      # Führt beim ersten Start unser Init-Skript aus
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  pgdata:

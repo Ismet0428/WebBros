@@ -1,0 +1,26 @@
+[
+  {
+    "username": "prof.snape@fra-uas.de",
+    "password": "teacher123",
+    "role": "LEHRER",
+    "linkedId": null
+  },
+  {
+    "username": "pruefungsamt",
+    "password": "securePassword123",
+    "role": "PRUEFUNGSAMT",
+    "linkedId": null
+  },
+  {
+    "username": "harry.potter@stud.fra-uas.de",
+    "password": "start123",
+    "role": "STUDENT",
+    "linkedId": "100001"
+  },
+  {
+    "username": "prof.dumbledor@fra-uas.de",
+    "password": "teacher123",
+    "role": "LEHRER",
+    "linkedId": null
+  }
+]
